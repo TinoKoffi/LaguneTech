@@ -1,30 +1,31 @@
-# Lagune Tech — Plateforme E-Commerce de Matériel Informatique (Côte d’Ivoire)
+# Lagune Tech
 
-Application e-commerce complète dédiée à la vente de matériel informatique, composants PC et équipements réseau en Côte d’Ivoire.
+Démonstration e-commerce de matériel informatique en Côte d’Ivoire. L’application React/Vite utilise actuellement `localStorage` pour le catalogue, les comptes, les commandes, le stock et l’administration. **Elle ne doit pas être utilisée en production dans cet état** : les données ne sont pas partagées et la session superadmin de démonstration n’est pas sécurisée.
 
-- **Devise unique** : Franc CFA (`FCFA`, stocké en entiers sans flottants).
-- **Paiement** : **Espèces à la livraison uniquement (Cash on Delivery)** — aucun paiement en ligne intégré.
-- **Langue** : Français.
-- **Cahier des charges** : Voir [`ROADMAP.md`](./ROADMAP.md).
-
-## Architecture
-
-- **Boutique publique** : Accueil (5 sections administrables via CMS : Hero, Features, Categories, Testimonials, Newsletter + Footer), Catalogue filtrable/triable/paginé, Fiche produit avec caractéristiques techniques structurées, Catégories, Panier persistant, Tunnel de commande adapté à la Côte d’Ivoire (`+225`, communes/quartiers, point de repère), Confirmation, Suivi de commande, Espace client (profil, adresses, commandes, favoris), À propos, Contact, FAQ, CGV et Confidentialité.
-- **Superadmin (`/superadmin`)** : Dashboard analytique (12 KPIs dont chiffre d’affaires encaissé strictement séparé des commandes en attente + 6 graphiques Recharts + filtres de période), CRUD Produits, CRUD Catégories, Gestion des Commandes (statuts + confirmation manuelle d’encaissement + restauration automatique du stock en cas d’annulation), Gestion des Clients, CMS Accueil en direct (brouillon/publication, ordre et visibilité, modération des avis), Newsletter (export CSV), Paramètres généraux & Zones de livraison FCFA, Journal d’activité.
-- **Persistance locale** : Les données sont persistées dans `localStorage` via `src/services/storeRepository.ts` afin de permettre une utilisation immédiate et complète sans base cloud externe.
-- **Schéma PostgreSQL / Supabase prêt à l’emploi** : Voir [`supabase/migrations/001_schema.sql`](./supabase/migrations/001_schema.sql) (tables normalisées UUID, montants `BIGINT`, politiques Row Level Security RBAC `customer` / `admin` / `superadmin`) et [`.env.example`](./.env.example).
-
-## Installation & Démarrage
+## Démarrage
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-## Déploiement avec Supabase (Production)
+`npm run lint` vérifie TypeScript et `npm run build` construit l’application. La CLI Supabase est installée localement et disponible via `npx supabase`.
 
-1. Créez un projet Supabase PostgreSQL.
-2. Exécutez `supabase/migrations/001_schema.sql` dans l’éditeur SQL Supabase.
-3. Renseignez les variables de `.env.example` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`).
-4. Créez le premier compte `superadmin` directement via script sécurisé ou SQL (jamais via l’inscription publique).
-5. Remplacez les méthodes de `src/services/storeRepository.ts` par vos requêtes Supabase / routes serveur sécurisées.
+## État de Supabase
+
+Le projet Supabase `rcfbeomzwragpziqnzxm` existe déjà. La migration `supabase/migrations/20261220160639_catalog_foundation.sql` a été appliquée sur sa base : catégories, marques, produits, images, caractéristiques et zones de livraison. La RLS est activée et seuls les accès publics en lecture sont prévus ; les écritures client ne sont pas autorisées.
+
+Le client `src/lib/supabase/client.ts` est configuré à partir des variables ci-dessous, mais **les écrans et opérations métier utilisent encore le dépôt local**, pas Supabase. La base n’est pas initialisée avec les produits de démonstration. La création des comptes, commandes, paiement à la livraison, stock, suivi, CMS et administration côté serveur reste à réaliser et à tester avant mise en production.
+
+Copier `.env.example` vers `.env.local`, puis renseigner la clé **publishable** du projet dans `VITE_SUPABASE_ANON_KEY`. Ne jamais exposer la clé secrète ou `service_role` dans une variable `VITE_`, le dépôt ou le navigateur. Le fichier `.env.local` est ignoré par Git et doit être configuré dans chaque environnement de déploiement.
+
+Pour lier la CLI, l’utilisateur doit s’authentifier dans son propre terminal (`npx supabase login`), puis lancer `npx supabase link --project-ref rcfbeomzwragpziqnzxm`. Ne pas communiquer de jeton dans une conversation. Les migrations distantes ont été appliquées ici via le connecteur Supabase, indépendamment de la liaison CLI.
+
+Le schéma historique `supabase/reference/001_schema.sql` est conservé comme référence uniquement : il n’est **pas** une migration prête pour la production. Le seed historique dépend de tables qui ne sont pas encore migrées et son exécution automatique est désactivée. Ne pas l’exécuter sans l’adapter et le vérifier.
+
+## Étapes restantes indispensables
+
+- Concevoir les migrations sécurisées pour Auth, profils, adresses, commandes, stocks, CMS et administration, avec RLS et tests des droits.
+- Remplacer les opérations `localStorage` par des requêtes Supabase et des opérations serveur transactionnelles ; recalculer prix et stock côté serveur.
+- Supprimer l’accès administrateur de démonstration en production, créer un premier administrateur de manière sécurisée et tester les parcours complets.
+- Configurer les redirections Auth et les données réelles, puis tester les migrations et la sauvegarde/restauration avant déploiement.
