@@ -1,0 +1,6 @@
+{
+  "name": "Lagune Tech — Matériel Informatique en Côte d'Ivoire",
+  "description": "Plateforme e-commerce de matériel informatique, composants et accessoires en Côte d'Ivoire. Prix en FCFA, livraison à Abidjan et en régions, paiement en espèces à la livraison.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /superadmin
+Disallow: /compte
+Disallow: /commande
+
+Sitemap: https://lagunetech.ci/sitemap.xml
