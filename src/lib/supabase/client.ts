@@ -1,21 +1,15 @@
-/**
- * Configuration Supabase prête pour le déploiement en production.
- * Aucune clé secrète (SERVICE_ROLE) ne doit être exposée côté navigateur.
- */
+import { createClient } from '@supabase/supabase-js';
 
-export interface SupabaseEnvConfig {
-  url: string;
-  anonKey: string;
-  isConfigured: boolean;
-}
-
-export function getSupabaseConfig(): SupabaseEnvConfig {
+/** Only public, browser-safe credentials belong in VITE_ variables. */
+export function getSupabaseConfig() {
   const url = import.meta.env.VITE_SUPABASE_URL || '';
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
-  const isConfigured =
-    Boolean(url && anonKey) &&
-    !url.includes('VOTRE_PROJET') &&
-    !anonKey.includes('VOTRE_CLE');
-
-  return { url, anonKey, isConfigured };
+  return {
+    url,
+    anonKey,
+    isConfigured: Boolean(url && anonKey && !url.includes('VOTRE_PROJET') && !anonKey.includes('VOTRE_CLE')),
+  };
 }
+
+const config = getSupabaseConfig();
+export const supabase = config.isConfigured ? createClient(config.url, config.anonKey) : null;
